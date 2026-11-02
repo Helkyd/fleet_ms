@@ -495,7 +495,7 @@ def create_stock_out_entry(doc, fuel_stock_out):
 		else:
 
 			#FIX 20-03-2026; Allow Zero Valuation Rate by default.
-			item = {"item_code": ff, "qty": float(fuel_stock_out), "allow_zero_valuation_rate": 1}
+			item = {"item_code": ff, "qty": float(fuel_stock_out), "allow_zero_valuation_rate": 1, "truck": doc.truck_number}
 			stock_entry_doc = frappe.get_doc(dict(
 				doctype="Stock Entry",
 				from_bom=0,
@@ -506,6 +506,7 @@ def create_stock_out_entry(doc, fuel_stock_out):
 				purpose="Material Issue",
 				from_warehouse=warehouse,
 				company=doc.company,
+				truck=doc.truck_number,	#FIX 11-02-2026
 				remarks=_(f"Transfer for {doc.assigned_driver} in truck {doc.truck_number} for Trip {doc.name}"),
 			))
 			set_dimension(doc, stock_entry_doc)
