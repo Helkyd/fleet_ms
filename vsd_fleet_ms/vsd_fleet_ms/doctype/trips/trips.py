@@ -486,6 +486,25 @@ def create_stock_out_entry(doc, fuel_stock_out):
 
 	#FIX 29-07-2026; Check which ITEM based on Warehouse
 	print ('fuel item ', fuel_item)
+
+	#FIX 06-11-2026; Due to recent change Dimension from Truck to Veiculos...
+	truck_licenseplate = None
+	if frappe.db.sql(""" SELECT name,matricula from `tabVeiculos` where name=%s """, doc.truck_number, as_dict=True) == []:
+		#Search Matricula
+		if frappe.db.sql(""" SELECT name,matricula from `tabVeiculos` where matricula=%s """, doc.truck_number, as_dict=True) == []:
+			matricula_truck = frappe.get_value('Truck',doc.truck_number,'license_plate')
+			if frappe.db.sql(""" SELECT name,matricula from `tabVeiculos` where name=%s """, matricula_truck , as_dict=True) == []:
+				#Get matricula
+				if frappe.db.sql(""" SELECT name,matricula from `tabVeiculos` where matricula=%s """, matricula_truck , as_dict=True) == []:
+					print ("NAO EXISTE MESMS...")
+					frappe.throw('NAO EXISTE ESSA MATRICULA!!!')
+				else:
+					truck_licenseplate = frappe.get_value('Veiculos',filters={'matricula': matricula_truck})
+			else:
+				truck_licenseplate = frappe.get_value('Veiculos',filters={'name': matricula_truck})
+
+
+
 	for ff in fuel_item:
 		print ('ff ', ff)
 		if ff[ff.rfind(' '):].strip() not in warehouse:
@@ -495,7 +514,7 @@ def create_stock_out_entry(doc, fuel_stock_out):
 		else:
 
 			#FIX 20-03-2026; Allow Zero Valuation Rate by default.
-			item = {"item_code": ff, "qty": float(fuel_stock_out), "allow_zero_valuation_rate": 1, "truck": doc.truck_number}
+			item = {"item_code": ff, "qty": float(fuel_stock_out), "allow_zero_valuation_rate": 1, "truck": truck_licenseplate}
 			stock_entry_doc = frappe.get_doc(dict(
 				doctype="Stock Entry",
 				from_bom=0,
@@ -506,7 +525,7 @@ def create_stock_out_entry(doc, fuel_stock_out):
 				purpose="Material Issue",
 				from_warehouse=warehouse,
 				company=doc.company,
-				truck=doc.truck_number,	#FIX 11-02-2026
+				truck=truck_licenseplate, # FIX 06-11-2026 doc.truck_number,	#FIX 11-02-2026
 				remarks=_(f"Transfer for {doc.assigned_driver} in truck {doc.truck_number} for Trip {doc.name}"),
 			))
 			set_dimension(doc, stock_entry_doc)
