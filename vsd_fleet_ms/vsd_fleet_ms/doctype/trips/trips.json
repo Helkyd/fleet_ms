@@ -598,7 +598,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Trip Status",
-   "options": "Pending\nCompleted\nBreakdown",
+   "options": "Pending\nCompleted\nBreakdown\nCancelled",
    "read_only": 1
   },
   {
@@ -626,7 +626,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Not Re-Assigned\nRe-Assigned",
+   "options": "Not Re-Assigned\nRe-Assigned\nCancelled",
    "read_only": 1
   },
   {
@@ -711,7 +711,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-03 21:43:41.743612",
+ "modified": "2026-12-21 08:20:29.821394",
  "modified_by": "Administrator",
  "module": "VSD Fleet MS",
  "name": "Trips",

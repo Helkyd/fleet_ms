@@ -32,7 +32,39 @@ class CargoRegistration(Document):
 					}
 					request_funds(**funds_args)
 					break 
+	def before_cancel(self):
+		print ('Before cancel....')
+		if self.trip:
+			if frappe.get_value('Trips',self.trip,'trip_status') != 'Completed' and frappe.get_value('Trips',self.trip,'trip_completed') != 1:
+				print ('Can cancel Fuel and the Trip itself....')
+				stock_entry = frappe.get_value('Trips',self.trip,'stock_out_entry')
+				if stock_entry:
+					stockout_entry = frappe.get_doc('Stock Entry', stock_entry)
+					if stockout_entry.docstatus == 1:
+						stockout_entry.cancel()
+						frappe.db.commit()
 
+					elif stockout_entry.docstatus == 0:
+						#In Draft, just DELETE
+						stock_entry.delete()
+						frappe.db.commit()
+
+
+					#Now Cancel the TRIP
+					frappe.db.sql(""" UPDATE `tabTrips` set status='Cancelled', docstatus=2, trip_status='Cancelled' where name=%s """,self.trip,as_dict=False)
+					frappe.db.commit()
+
+			else:
+				frappe.validated = False
+				frappe.throw('Já não pode cancelar pois a Viagem já terminou.')
+
+	def on_cancel(self):
+		#After cancel.... try to cancel the Manisfest.
+		if self.docstatus == 2:
+			#Manifest cancel
+			manifest_entry = frappe.get_doc('Manifest', self.manifest)
+			manifest_entry.cancel()
+			frappe.db.commit()
 
 
 @frappe.whitelist()
